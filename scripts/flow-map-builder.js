@@ -1,4 +1,4 @@
-// design-prd · FigJam flow-map builder (v1)
+// design-prd · FigJam user-flow builder (v2)
 //
 // How to run: call use_figma (or figma-console figma_execute) on the FigJam file with
 //   code = "const SPEC = " + <the SPEC JSON> + ";\n" + <this whole file>
@@ -15,7 +15,6 @@ const DARK = h(0x1e, 0x1e, 0x1e);
 // FigJam coordinated shape palette (fill, stroke, text).
 const SHAPE_COLORS = {
   green: { fill: h(0x66, 0xd5, 0x75), stroke: h(0x3e, 0x9b, 0x4b), text: WHITE },
-  teal: { fill: h(0x5a, 0xd8, 0xcc), stroke: h(0x36, 0x9e, 0x94), text: WHITE },
   blue: { fill: h(0x3d, 0xad, 0xff), stroke: h(0x00, 0x7a, 0xd2), text: WHITE },
   darkGray: { fill: h(0x75, 0x75, 0x75), stroke: h(0x5e, 0x5e, 0x5e), text: WHITE },
   lightGray: { fill: h(0xd9, 0xd9, 0xd9), stroke: h(0xb3, 0xb3, 0xb3), text: DARK },
@@ -35,29 +34,28 @@ const KINDS = {
   response: { shape: 'SQUARE', color: 'lightGray', label: () => 'SYSTEM' },
   decision: { shape: 'DIAMOND', color: 'yellow', label: () => 'DECISION' },
   end: { shape: 'ELLIPSE', color: 'darkGray', label: () => 'OUTCOME' },
-  next: { shape: 'ELLIPSE', color: 'teal', label: () => 'NEXT' },
+  next: { shape: 'ELLIPSE', color: 'darkGray', label: () => 'NEXT' },
 };
 
-// Sticky note kinds (FigJam sticky palette).
+// Sticky note kinds. Three colours only: red = stops design, yellow = open but design continues, grey = context.
+const NOTE_RED = h(0xff, 0xb8, 0xa8);
+const NOTE_YELLOW = h(0xff, 0xe2, 0x99);
+const NOTE_GREY = h(0xe6, 0xe6, 0xe6);
 const NOTE_KINDS = {
-  rule: { fill: h(0xa8, 0xda, 0xff), label: 'RULE' },
-  reuse: { fill: h(0xb3, 0xef, 0xbd), label: 'REUSE' },
-  state: { fill: h(0xe6, 0xe6, 0xe6), label: 'STATE TO DESIGN' },
-  open: { fill: h(0xff, 0xe2, 0x99), label: 'OPEN QUESTION · design can continue' },
-  blocker: { fill: h(0xff, 0xb8, 0xa8), label: 'BLOCKS DESIGN' },
-  conflict: { fill: h(0xff, 0xd3, 0xa8), label: 'CONFLICT IN SOURCES' },
-  suggestion: { fill: h(0xd3, 0xbd, 0xff), label: 'SUGGESTION · not a requirement' },
+  blocker: { fill: NOTE_RED, label: 'BLOCKS DESIGN' },
+  conflict: { fill: NOTE_RED, label: 'CONFLICT IN SOURCES' },
+  open: { fill: NOTE_YELLOW, label: 'OPEN QUESTION · design can continue' },
+  rule: { fill: NOTE_GREY, label: 'RULE' },
+  state: { fill: NOTE_GREY, label: 'STATE TO DESIGN' },
+  reuse: { fill: NOTE_GREY, label: 'REUSE' },
+  suggestion: { fill: NOTE_GREY, label: 'SUGGESTION · not a requirement' },
 };
 
-// FigJam section background palette.
-const SECTION_FILLS = [
-  h(0xf5, 0xfb, 0xff), // light blue
-  h(0xeb, 0xff, 0xee), // light green
-  h(0xf8, 0xf5, 0xff), // light violet
-  h(0xf1, 0xfe, 0xfd), // light teal
-  h(0xff, 0xf7, 0xf0), // light orange
-  h(0xff, 0xf0, 0xfa), // light pink
-];
+// Sections: the primary journey (first in SPEC) gets a light tint, the others stay neutral.
+const PRIMARY_FILL = h(0xf5, 0xfb, 0xff);
+const SECONDARY_FILL = h(0xf7, 0xf7, 0xf7);
+const PRIMARY_STROKE = 4;
+const SECONDARY_STROKE = 2;
 const START_FILL = h(0xff, 0xfb, 0xf0); // light yellow
 
 const PAD = 80;
@@ -67,6 +65,10 @@ const NOTE_GAP = 24;
 const START_W = 560;
 const JOURNEY_GAP = 240;
 const MAX_NODE_TEXT = 90;
+const MAX_PRIMARY_PATH = 12;
+const MAX_JOURNEY_NODES = 20;
+const MAX_NOTES = 8;
+const TITLE_SUFFIX = '— User Flow — FigJam';
 
 // ---------- 1. Validate the SPEC before touching the canvas ----------
 if (typeof SPEC !== 'object' || !SPEC) throw new Error('SPEC is missing');
@@ -127,6 +129,22 @@ for (const j of SPEC.journeys) {
     notesByNode.set(note.on, (notesByNode.get(note.on) || []).concat(note));
   }
 }
+
+// Readability checks: the primary journey must read in about 60 seconds.
+if (SPEC.title && !String(SPEC.title).trim().endsWith(TITLE_SUFFIX))
+  warnings.push('SPEC.title should be "[DESIGN] <Feature Name> ' + TITLE_SUFFIX + '".');
+const primary = SPEC.journeys[0];
+const primaryPathLength = primary.nodes.filter((n) => n.row === 0).length;
+if (primaryPathLength > MAX_PRIMARY_PATH)
+  warnings.push('The primary path (J1, row 0) has ' + primaryPathLength + ' nodes. Aim for ' + MAX_PRIMARY_PATH + ' or fewer: merge steps or move detail to the PRD.');
+for (const j of SPEC.journeys)
+  if (j.nodes.length > MAX_JOURNEY_NODES)
+    warnings.push('Journey ' + j.id + ' has ' + j.nodes.length + ' nodes. Split it into smaller journeys.');
+const noteCount = [...notesByNode.values()].reduce((sum, list) => sum + list.length, 0);
+if (noteCount > MAX_NOTES)
+  warnings.push('The board has ' + noteCount + ' notes. Keep about ' + MAX_NOTES + ' or fewer; leave detail in the PRD.');
+for (const [nodeId, list] of notesByNode)
+  if (list.length > 1) warnings.push('Node ' + nodeId + ' has ' + list.length + ' notes. Keep one, the most important.');
 
 // ---------- 2. Clean up an earlier run ----------
 const page = figma.currentPage;
@@ -253,12 +271,12 @@ if (Array.isArray(start.blockers) && start.blockers.length) {
 }
 lines.push('');
 lines.push('How to read this map:');
-lines.push('• Read each journey left to right. Branches sit below the decision that starts them.');
+lines.push('• Start with ' + primary.id + ', the main journey. Read it left to right along the thick arrows.');
+lines.push('• Branches sit below the decision that starts them. Each branch arrow says when it applies.');
 lines.push('• START = where the user begins. USER = what the user does. SYSTEM = what the product shows or does.');
-lines.push('• SCREEN, SCREEN · CHANGES, NEW SCREEN = screens to design.');
-lines.push('• DECISION = a question. Each arrow is labelled with its answer.');
+lines.push('• SCREEN, SCREEN · CHANGES, NEW SCREEN = screens to design. DECISION = a question.');
 lines.push('• OUTCOME = where a path ends. NEXT = what happens after this feature.');
-lines.push('• Notes say RULE, REUSE, STATE TO DESIGN, OPEN QUESTION, BLOCKS DESIGN, CONFLICT IN SOURCES or SUGGESTION, and name their step.');
+lines.push('• Red notes block design. Yellow notes are open but design can continue. Grey notes add context.');
 const startBody = makeText(lines.join('\n'), 18, FONT, START_W - PAD * 2);
 if (prdLine) {
   const urlStart = startBody.characters.indexOf(SPEC.prd.url);
@@ -308,13 +326,13 @@ SPEC.journeys.forEach((j, index) => {
 
   const section = figma.createSection();
   section.name = PREFIX + j.id + ' · ' + j.name;
-  section.fills = [{ type: 'SOLID', color: SECTION_FILLS[index % SECTION_FILLS.length] }];
+  section.fills = [{ type: 'SOLID', color: index === 0 ? PRIMARY_FILL : SECONDARY_FILL }];
   section.x = journeyX;
   section.y = cursorY;
 
   const contentW = colW.reduce((a, b) => a + b, 0) + GAP_X * (nCols - 1);
   const headerW = Math.max(contentW, 720);
-  const title = makeText(j.id + ' · ' + j.name, 32, FONT_BOLD, headerW);
+  const title = makeText(j.id + ' · ' + j.name + (index === 0 && SPEC.journeys.length > 1 ? ' (main journey)' : ''), 32, FONT_BOLD, headerW);
   section.appendChild(title);
   title.x = PAD;
   title.y = 56;
@@ -398,6 +416,12 @@ for (const e of allEdges) {
   c.connectorEnd = { endpointNodeId: shapeOf.get(b.id).id, magnet: m2 };
   c.connectorLineType = 'ELBOWED';
   c.connectorEndStrokeCap = 'ARROW_LINES';
+  const onPrimaryPath = journeyOfNode.get(a.id) === primary && journeyOfNode.get(b.id) === primary && a.row === 0 && b.row === 0;
+  try {
+    c.strokeWeight = onPrimaryPath ? PRIMARY_STROKE : SECONDARY_STROKE;
+  } catch (err) {
+    if (!warnings.includes('Could not set connector weight.')) warnings.push('Could not set connector weight.');
+  }
   if (e.label) {
     c.text.fontName = FONT;
     c.text.characters = e.label;

@@ -1,203 +1,231 @@
-# Designer PRD template
+# DESIGN PRD template
 
-Use this structure for `[DESIGN] <Feature name>`. Keep the order. Drop any section from "Users and access" down that the feature does not need, except the checklist and the sources, which always stay. Do not add sections that no source fills.
+Structure, word budgets and an example for `[DESIGN] <Feature Name> — DESIGN PRD`.
 
-The reader is a product designer with ADHD. They read in short sessions and come back later. So every section must make sense on its own, headings must say what the section holds, and each bullet holds one idea.
+The sections are a flexible framework, not a form. Keep the order. Drop a section that gives the designer nothing for this feature. Never add a section to hold content that fails the sentence test: does it help the designer understand the problem, make a design decision, or avoid a mistake?
 
 ## Contents
 
-1. Header line
-2. The first screen: three answers
-3. Users and access (optional)
-4. Main flow
-5. Other journeys (optional)
-6. Screens and states
-7. Rules that affect the UI
-8. Scope
-9. Open decisions
-10. Suggestions from the sources (optional)
-11. Could not verify (optional)
-12. Terms (optional)
-13. Design completion checklist
-14. Sources
+1. Budget and style
+2. Header line
+3. The sections
+4. Labels for unconfirmed information
+5. Full example
 
 ---
 
-## 1. Header line
+## 1. Budget and style
 
-One short block under the title. No other text before the three answers.
-
-```
-Source PRD: <title and link> · Flow map: <FigJam link> · Updated: <date>
-```
-
-If the plain-language pass did not run, add: `Plain-language pass: pending`.
-
-## 2. The first screen: three answers
-
-These three answers must fit on one screen. A designer who reads only this part should know what to open in Figma.
-
-```
-## What am I designing?
-<Feature> for <user/role>. They need to <outcome in the user's words>.
-<One sentence on why, only if the source gives it.>
-
-## Where does it fit?
-- Starts: <entry point, exact screen or menu name>.
-- Ends: <final outcome the user sees>.
-- Next: <where the user goes after this, if the source says>.
-
-## What do I need to produce?
-- [ ] Change <existing screen>: <what changes>. See S1.
-- [ ] New screen: <name>. See S2.
-- [ ] New interaction: <what>. See step 4.
-- [ ] States: <empty / loading / error / no permission> for <screen>. See "States to design".
-```
-
-Rules for this part:
-
-- Use the product's exact names for screens, buttons and roles.
-- Each "produce" item points to the section or step that explains it.
-- If an open decision blocks an item, say so on the same line: `Blocked by Q1.`
-- No background story, no history, no goals list. Those belong in the source PRD.
-
-## 3. Users and access (optional)
-
-Use when roles or permissions change what someone sees.
-
-| Role | Can do | Sees differently | Source |
-|---|---|---|---|
-| <role from source> | <actions> | <what is hidden, read-only or different> | <link> |
-
-## 4. Main flow
-
-One realistic scenario from trigger to outcome. Use the role, data and numbers the sources give. Do not invent a persona name.
-
-```
-**Scenario:** <role> wants to <goal>. <Starting situation, e.g. "The cart has 12 items.">
-
-1. **User:** <action with a concrete verb>.
-   **Product:** <visible response or destination>.
-2. **User:** ...
-   **Product:** ...
-   - **If <condition>:** <what happens instead>. Goes to 2a. (R3, <source link>)
-3. **Decision:** <question>?
-   - Yes, <condition>: go to step 4.
-   - No, <condition>: go to 3a.
-   ...
-```
-
-Rules for the main flow:
-
-- Number steps 1, 2, 3. Number branch steps after the step that starts them: 3a, 3b. The FigJam map uses the same numbers, so keep them stable.
-- Put each exception directly under the step it changes. Do not collect exceptions at the end.
-- Say where every branch ends or rejoins: "Rejoins at step 4." or "Ends: nothing is saved."
-- A step that is unclear in the source gets an open question ID next to it: `(Q2)`.
-- Several distinct journeys: give the main one here and the others under "Other journeys". Number their steps with the journey ID: J2-1, J2-2.
-
-## 5. Other journeys (optional)
-
-Same format as the main flow, one subsection per journey: `### J2 · <name>`. Start each with one line on how it connects: "Starts after step 7 of the main flow."
-
-## 6. Screens and states
-
-### Screens
-
-| ID | Screen | New or changed | What changes | Reuse | Source |
-|---|---|---|---|---|---|
-| S1 | <exact name> | Changed | <the change> | <existing component or pattern, with Figma link if known> | <link> |
-| S2 | <name> | New | <purpose> | <component> | <link> |
-
-### States to design
-
-Only states that affect this feature and that the sources mention or clearly need (for example, a list that can be empty). A state you add because it is clearly needed but no source mentions goes in as an open question, not as a requirement.
-
-| Screen | State | When it shows | What the user sees | Source |
-|---|---|---|---|---|
-| S1 | Empty | <condition> | <exact copy if the source gives it> | <link> |
-| S2 | Error | <condition> | <copy> | <link> |
-| S1 | No permission | <condition> | <what is hidden or disabled> | <link> |
-
-## 7. Rules that affect the UI
-
-One rule per row. Write each rule as a condition and its visible result. Keep exact terms, values and labels in quotes.
-
-| ID | If | Then the UI | Applies to | Source |
-|---|---|---|---|---|
-| R1 | The user has no Quote permission | Hides the "Save as quote" button | Step 2, S1 | <link> |
-| R2 | A name is already used | Shows "A quote with this name exists." under the field | S2 | <link> |
-
-Keep the source's requirement strength. "Must" stays must. A rule the source only suggests goes under "Suggestions from the sources", not here.
-
-## 8. Scope
-
-```
-### In scope
-- <item> (<source>)
-
-### Out of scope
-- <item, exactly as the source says> (<source>)
-```
-
-Never move an item between the two lists. If the sources disagree on scope, put it in Open decisions as a conflict.
-
-## 9. Open decisions
-
-Every unresolved question and every conflict between sources. The designer needs to know where it hurts and whether to wait.
-
-| ID | Question | Affects | Can design continue? | Who decides | Source |
-|---|---|---|---|---|---|
-| Q1 | Can a quote hold out-of-stock items? | Step 3, S2 warning | No. The warning layout depends on it. | <owner if the source names one, else "Not named"> | <link> |
-| Q2 | Should the toast link to the quote? | Step 6 | Yes. Design both versions. | Not named | <link> |
-| C1 | Conflict: <PRD says X> (<link>). <Ticket says Y> (<link>). | Step 3a | No | <owner> | both links |
-
-"Can design continue?" has three possible answers: "Yes", "Yes, design both options", or "No" with the reason. Repeat the ID next to the step it affects in the main flow, so the reader sees it in context.
-
-## 10. Suggestions from the sources (optional)
-
-Ideas that a source proposes but does not confirm: a comment, a meeting remark, a mock-up marked as draft. Label each one. They are not requirements.
-
-```
-- Suggestion: <idea>. From <who/where> (<link>). Not confirmed.
-```
-
-Do not put your own ideas here. Give them to the user in the hand-off message instead.
-
-## 11. Could not verify (optional)
-
-```
-- <Source title> (<link>) could not be opened: <reason>. Not verified: <the detail it would have confirmed>.
-```
-
-## 12. Terms (optional)
-
-Define a term on first use in the text. Add this list only when there are more than three unfamiliar terms.
-
-| Term | Meaning in this feature |
+| Section | Words (guide) |
 |---|---|
+| What is it? | 50–90 |
+| Who uses it and why? | 50–90 |
+| How does it work? | 120–180 |
+| What needs to be designed? | 90–150 |
+| Rules that shape the design | 60–120 |
+| Scope and design freedom | 60–100 |
+| How do I know it's done? | 40–80 |
+| Open questions and resources | 30–80, plus the link list |
 
-## 13. Design completion checklist
+Total body: 500–700 words. Hard limit: about 1,000 words, five minutes of reading. The resource links do not count. If you cannot fit, the feature is too big for one brief: ask the user whether to split it.
 
-Observable checks that a designer or reviewer can tick off in Figma. Each one comes from a step, rule, state or scope item above.
+Style:
+
+- B2-level English. Sentences of 8 to 15 words, never more than about 20.
+- Short paragraphs: one to three sentences.
+- Headings that say what the section holds.
+- Bullets for lists, checkboxes for things the designer must produce or check.
+- Bold only for the few words a skimming reader must not miss (the entry point, a blocker).
+- Expand abbreviations on first use: "Bill of Materials (BOM)". Explain a domain term in plain words the first time it appears.
+- When terms look alike, explain them together: what each is, how they differ, how they relate, why the designer should care.
+- No tables, unless three or more items are compared on two or more attributes.
+- Each fact appears once. If two sections need it, put it where the designer needs it first and leave it out of the other.
+- No history, implementation detail, generic goals, "this section explains", or marketing words (seamless, robust, intuitive, leverage, empower).
+
+## 2. Header line
+
+One line under the title. Nothing else before "What is it?".
 
 ```
-- [ ] Steps 1 to 7 each have a frame, in order, in one Figma flow.
-- [ ] S1 shows the "Save as quote" button only for users with the Quote permission (R1).
-- [ ] S2 shows the error "A quote with this name exists." under the name field (R2).
-- [ ] The out-of-stock warning (3a) lists the items and offers "Remove and continue" and "Cancel".
-- [ ] Empty, loading and error states exist for S1.
-- [ ] Nothing from "Out of scope" appears in the frames.
-- [ ] Every frame for a step with an open decision carries a note with its Q ID.
+Source: <main source title and link> · User flow: <FigJam link> · Updated: <date>
 ```
 
-Bad checklist items: "Design is intuitive", "Follows best practices", "Looks good". They cannot be checked.
+If the plain-language pass did not run, add `· Plain-language pass: pending`.
 
-## 14. Sources
+## 3. The sections
 
-Every source you used, with what it gave. This lets the designer check a fact without rereading everything.
+### What is it?
 
-| Source | Link | What it gave |
-|---|---|---|
-| Source PRD | <link> | Main flow, R1 to R4, scope |
-| <JIRA-123> | <link> | Error copy for S2 |
-| <Figma file> | <link> | Existing Cart page, DS Modal |
+The purpose, in plain words, in 30 seconds. What the feature does, why it exists, and the one or two pieces of business context without which nothing else makes sense. Explain the key domain terms here if the rest of the page depends on them.
+
+### Who uses it and why?
+
+Who uses it (real roles from the sources, no invented personas, no demographics), what they are trying to get done, what is hard or broken today, and what the feature changes for them.
+
+### How does it work?
+
+From the user's side, not the system's. Start with five labelled lines:
+
+```
+- **Entry point:** <exact screen, menu, button, email or link>
+- **Input:** <what the user provides or selects>
+- **Process:** <what the system does with it, in user-visible terms>
+- **Output:** <what the user gets>
+- **Destination:** <where the output goes and who uses it next>
+```
+
+Then, if it helps, the main flow as a short numbered list (five to nine steps). Each step is what the user does and how the product responds. Number branch steps after their decision: 3a, 3b. The FigJam uses the same numbers.
+
+When the feature changes something that exists, add one or two sentences: "Today… After this change…". Say how the feature connects to other parts of the product.
+
+### What needs to be designed?
+
+A checklist the designer can work from. Split new from changed:
+
+```
+**New**
+- [ ] <screen, modal, drawer, component or interaction>: <what it must let the user do>
+**Changes to existing**
+- [ ] <exact existing screen>: <what changes>
+**States and edge cases**
+- [ ] <state> on <screen>: <when it shows>
+```
+
+Cover pages, modals and drawers, components and interactions, navigation changes, loading, empty, error and success states, and important alternative paths. Describe what each item must do, not how it looks, unless a source confirms the solution or the product already uses a pattern for this job. If a blocker affects an item, say so on the same line: `Blocked by Q1.`
+
+### Rules that shape the design
+
+Only rules that change what the designer draws. Consider business logic, roles and permissions, data relationships, validation, system behaviour, existing UX patterns and design-system rules, and technical limits the user can feel.
+
+Write each rule with its design consequence, not as a bare requirement:
+
+```
+- <Rule>. For design: <what this means on screen>.
+```
+
+Example: "A quote name must be unique per account. For design: the name field needs an inline error, and the check runs on save, not while typing."
+
+### Scope and design freedom
+
+```
+- **In scope:** <items>
+- **Out of scope:** <items, as the source says them>
+- **Already decided:** <confirmed solutions or patterns the designer must use>
+- **Your call:** <what the designer is free to decide>
+- **Reuse:** <existing components, screens or patterns, with links if known>
+```
+
+Never move an item between in and out of scope. If sources disagree on scope, it is an open question. Keep business requirements ("the user must see the total before saving") apart from suggested solutions ("a sticky footer with the total"); a suggested solution goes under "Your call" with its label, or nowhere.
+
+### How do I know it's done?
+
+Three to seven checks a reviewer can tick by looking at the designs. Each one is about the user completing their task.
+
+Good: "A buyer with out-of-stock items can see which items are affected and choose to remove them or cancel."
+Bad: "The design is intuitive." "Follows best practices." "Looks consistent."
+
+### Open questions and resources
+
+Only questions that block design or could change the solution. Most features have zero to four.
+
+```
+- **Q1 · <question>?** Affects <step or screen>. Design can continue: <Yes / Yes, design both options / No, because…>. Decides: <owner, or "not named">.
+```
+
+A conflict between sources is a question with both sides and both links. A source you could not open goes here only if it could change the design: "Could not open <source>. It may change <what>."
+
+Then the resources, compact, one line each, under a bold `**Resources**` label:
+
+```
+**Resources**
+- Source PRD: <link>
+- Jira epic <KEY>: <link>
+- Decision, <meeting name>, <date>: <link>
+- Existing designs: <link>
+```
+
+## 4. Labels for unconfirmed information
+
+Anything not confirmed carries its label in the same sentence, so it cannot be mistaken for a requirement:
+
+- `Proposal (not confirmed):` someone suggested it. Say who, if the source says. Put it next to the item it affects, usually under "Your call". Skip proposals that would not change the design.
+- `Assumption:` a source assumes it, or the flow needs it to make sense. Pair it with a question if it changes the design.
+- `Q<n>` next to a step or item that depends on an open question.
+
+Confirmed facts carry no label. That is how the reader tells them apart.
+
+## 5. Full example
+
+About 560 words of body text. Use it to calibrate length and tone, not as content.
+
+```
+# [DESIGN] Save Cart as Quote — DESIGN PRD
+
+Source: Quote PRD v3 (link) · User flow: [DESIGN] Save Cart as Quote — User Flow — FigJam (link) · Updated: 4 Dec 2026
+
+## What is it?
+Business buyers can save their current cart as a quote. A quote is a frozen copy of the cart with prices locked for 30 days. The buyer can send it to their manager for approval before anyone pays.
+Today, buyers take screenshots of the cart and email them. Prices often change before the manager approves, so orders fail.
+
+## Who uses it and why?
+Buyers in companies with an approval process. They need sign-off before they spend money, and they need the price to stay the same while they wait.
+Managers only receive the quote by email in this release. Their side is out of scope.
+
+## How does it work?
+- **Entry point:** Cart page, a new "Save as quote" button.
+- **Input:** A quote name. Everything else comes from the cart.
+- **Process:** The system checks stock, locks prices and creates the quote.
+- **Output:** A quote in "Draft" status, with a quote number.
+- **Destination:** The My quotes list. From there, the buyer sends it for approval.
+
+1. The buyer selects "Save as quote" on the Cart page.
+2. The product checks that every item is in stock.
+   - 2a. If not, a warning lists the out-of-stock items. The buyer removes them and continues, or cancels. (Q1)
+3. A dialog asks for a quote name.
+4. The buyer enters a name and selects "Save".
+5. A confirmation shows the quote number. The cart stays as it was.
+
+Today the Cart page has only "Checkout". After this change it also has "Save as quote".
+
+## What needs to be designed?
+**New**
+- [ ] Quote name dialog: name field, save and cancel.
+- [ ] Out-of-stock warning: list the affected items, offer remove-and-continue or cancel. Blocked by Q1.
+- [ ] Save confirmation with the quote number.
+**Changes to existing**
+- [ ] Cart page: add "Save as quote" next to "Checkout".
+- [ ] My quotes list: show the new quote with status "Draft".
+**States and edge cases**
+- [ ] Name already used: inline error.
+- [ ] Save fails: error with a retry.
+- [ ] Loading while the quote is created.
+
+## Rules that shape the design
+- Only users with the Quote permission can save quotes. For design: hide the button for everyone else; do not show it disabled.
+- A quote name must be unique per account. For design: the dialog needs an inline error. The check runs on save.
+- Prices lock for 30 days from saving. For design: show the expiry date on the confirmation and in My quotes.
+- A cart can hold up to 200 lines. For design: the out-of-stock warning must work for a long list.
+
+## Scope and design freedom
+- **In scope:** saving a quote, the warning, the confirmation, the My quotes entry.
+- **Out of scope:** the manager's approval screen, editing a saved quote.
+- **Already decided:** the dialog uses the design-system Modal (decided in design review, 12 Nov).
+- **Your call:** button style and position on the Cart page, how the warning lists items. Proposal (not confirmed): show the cart total in the dialog, raised in the 12 Nov review.
+- **Reuse:** design-system Modal, Toast, and the existing My quotes table.
+
+## How do I know it's done?
+- [ ] A buyer with the Quote permission can save a cart as a quote from the Cart page.
+- [ ] A buyer without the permission never sees the option.
+- [ ] A buyer with out-of-stock items sees which items and can remove them or cancel.
+- [ ] After saving, the buyer sees the quote number and the expiry date.
+- [ ] The new quote appears in My quotes as "Draft".
+
+## Open questions and resources
+- **Q1 · Can a quote hold out-of-stock items?** The PRD says block the save. QUO-12 says warn only. Affects step 2a. Design can continue: No, the warning depends on it. Decides: product owner.
+
+**Resources**
+- Quote PRD v3: <link>
+- Jira epic QUO-1 and QUO-12: <link>
+- Design review decision, 12 Nov: <link>
+- Cart page in Figma: <link>
+```

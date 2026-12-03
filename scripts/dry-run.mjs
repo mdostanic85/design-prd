@@ -2,7 +2,7 @@
 // Dry run for flow-map-builder.js. No Figma calls.
 // Usage: node dry-run.mjs <spec.json> [preview.svg]
 // Runs the builder against a small mock of the FigJam Plugin API, prints the result and warnings,
-// reports overlapping nodes, and (optionally) writes a rough SVG preview of the layout.
+// reports overlapping nodes and possible connector crossings, and (optionally) writes a rough SVG preview of the layout.
 // Text sizes in the mock are estimates, so the real board can differ by a few pixels.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -163,7 +163,49 @@ for (const s of sections)
 
 const connectors = live.filter((n) => n.type === 'CONNECTOR');
 const labelled = connectors.filter((c) => c.text._chars).length;
-console.log(JSON.stringify({ ok: result.ok, sections: sections.map((s) => s.name), nodes: Object.keys(result.created.nodes).length, notes: Object.keys(result.created.notes).length, connectors: connectors.length, labelledConnectors: labelled, warnings: result.warnings, layoutProblems: overlaps }, null, 2));
+const byId = new Map(live.map((n) => [n.id, n]));
+const centre = (n, side) => {
+  const b = abs(n);
+  if (side === 'LEFT') return [b.x, b.y + b.h / 2];
+  if (side === 'RIGHT') return [b.x + b.w, b.y + b.h / 2];
+  if (side === 'TOP') return [b.x + b.w / 2, b.y];
+  if (side === 'BOTTOM') return [b.x + b.w / 2, b.y + b.h];
+  return [b.x + b.w / 2, b.y + b.h / 2];
+};
+const segment = (c) => {
+  const a = byId.get(c.connectorStart.endpointNodeId), z = byId.get(c.connectorEnd.endpointNodeId);
+  return { a, z, p: centre(a, c.connectorStart.magnet), q: centre(z, c.connectorEnd.magnet) };
+};
+// Approximate crossing check on straight lines between magnets. FigJam draws elbows, so check each hit visually.
+const cross = (p1, p2, p3, p4) => {
+  const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const d1 = d(p3, p4, p1), d2 = d(p3, p4, p2), d3 = d(p1, p2, p3), d4 = d(p1, p2, p4);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+};
+const hits = (p, q, b) => {
+  // Does the segment p-q pass through box b (shrunk a little so touching edges do not count)?
+  const x1 = b.x + 8, y1 = b.y + 8, x2 = b.x + b.w - 8, y2 = b.y + b.h - 8;
+  for (let t = 0.05; t < 0.96; t += 0.05) {
+    const x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t;
+    if (x > x1 && x < x2 && y > y1 && y < y2) return true;
+  }
+  return false;
+};
+const segs = connectors.map(segment);
+const possibleCrossings = [];
+for (let i = 0; i < segs.length; i++) {
+  for (let k = i + 1; k < segs.length; k++) {
+    const s1 = segs[i], s2 = segs[k];
+    if ([s1.a, s1.z].some((n) => n === s2.a || n === s2.z)) continue;
+    if (cross(s1.p, s1.q, s2.p, s2.q)) possibleCrossings.push(connectors[i].name + ' crosses ' + connectors[k].name);
+  }
+  const s1 = segs[i];
+  for (const n of live.filter((x) => x.type === 'SHAPE_WITH_TEXT' || x.type === 'STICKY')) {
+    if (n === s1.a || n === s1.z) continue;
+    if (hits(s1.p, s1.q, abs(n))) possibleCrossings.push(connectors[i].name + ' runs through ' + (n.name || n.type));
+  }
+}
+console.log(JSON.stringify({ ok: result.ok, sections: sections.map((s) => s.name), nodes: Object.keys(result.created.nodes).length, notes: Object.keys(result.created.notes).length, connectors: connectors.length, labelledConnectors: labelled, warnings: result.warnings, layoutProblems: overlaps, possibleCrossings }, null, 2));
 
 // ---------- svg preview ----------
 if (svgPath) {
@@ -186,15 +228,6 @@ if (svgPath) {
     return lines.map((l, i) => `<text x="${x}" y="${y + size * 1.4 * (i + 1)}" font-size="${size}" fill="${color}">${esc(l)}</text>`).join('');
   };
   for (const s of sections) { const b = abs(s); out.push(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${rgb(s.fills)}" stroke="#999"/><text x="${b.x + 8}" y="${b.y - 10}" font-size="20" fill="#333">${esc(s.name)}</text>`); }
-  const centre = (n, side) => {
-    const b = abs(n);
-    if (side === 'LEFT') return [b.x, b.y + b.h / 2];
-    if (side === 'RIGHT') return [b.x + b.w, b.y + b.h / 2];
-    if (side === 'TOP') return [b.x + b.w / 2, b.y];
-    if (side === 'BOTTOM') return [b.x + b.w / 2, b.y + b.h];
-    return [b.x + b.w / 2, b.y + b.h / 2];
-  };
-  const byId = new Map(live.map((n) => [n.id, n]));
   for (const n of live) {
     const b = abs(n);
     if (n.type === 'SHAPE_WITH_TEXT') {
@@ -213,7 +246,7 @@ if (svgPath) {
   for (const c of connectors) {
     const a = byId.get(c.connectorStart.endpointNodeId), z = byId.get(c.connectorEnd.endpointNodeId);
     const [x1, y1] = centre(a, c.connectorStart.magnet), [x2, y2] = centre(z, c.connectorEnd.magnet);
-    out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#333" stroke-width="2"/><circle cx="${x2}" cy="${y2}" r="6" fill="#333"/>`);
+    out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#333" stroke-width="${c.strokeWeight || 2}"/><circle cx="${x2}" cy="${y2}" r="6" fill="#333"/>`);
     if (c.text._chars) out.push(`<rect x="${(x1 + x2) / 2 - 4}" y="${(y1 + y2) / 2 - 18}" width="${c.text._chars.length * 8.5 + 8}" height="24" fill="#fff"/><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2}" font-size="15" fill="#333">${esc(c.text._chars)}</text>`);
   }
   out.push('</svg>');

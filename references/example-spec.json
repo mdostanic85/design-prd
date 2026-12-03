@@ -1,71 +1,221 @@
 {
-  "title": "[DESIGN] Save cart as quote — Flow Map",
+  "title": "[DESIGN] Save Cart as Quote — User Flow — FigJam",
   "prd": {
-    "title": "[DESIGN] Save cart as quote",
+    "title": "[DESIGN] Save Cart as Quote — DESIGN PRD",
     "url": "https://example.atlassian.net/wiki/spaces/PRD/pages/123456"
   },
   "start": {
-    "user": "Logged-in buyer with the Quote permission",
-    "goal": "Turn the current cart into a quote they can send for approval.",
+    "user": "Business buyer with the Quote permission",
+    "goal": "Save the current cart as a quote with locked prices, then send it for approval.",
     "entry": "Cart page, \"Save as quote\" button",
-    "blockers": ["Q1 · Can a quote hold out-of-stock items? (J1, step 3)"]
+    "blockers": [
+      "Q1 · Can a quote hold out-of-stock items? (step 2a)"
+    ]
   },
   "journeys": [
     {
       "id": "J1",
       "name": "Save the cart as a quote",
-      "goal": "Main scenario: a buyer saves a 12-item cart as a quote.",
+      "goal": "A buyer saves a 12-item cart as a quote.",
       "nodes": [
-        { "id": "j1-entry", "kind": "entry", "step": "1", "text": "Buyer is on the Cart page.", "col": 0, "row": 0 },
-        { "id": "j1-click", "kind": "action", "step": "2", "text": "Select \"Save as quote\".", "col": 1, "row": 0 },
-        { "id": "j1-check", "kind": "decision", "step": "3", "text": "Are all items in stock?", "col": 2, "row": 0 },
-        { "id": "j1-modal", "kind": "screen", "status": "new", "step": "4", "text": "Quote details modal opens.", "col": 3, "row": 0 },
-        { "id": "j1-name", "kind": "action", "step": "5", "text": "Enter a quote name and select Save.", "col": 4, "row": 0 },
-        { "id": "j1-saved", "kind": "response", "step": "6", "text": "Quote saved. Toast shows the quote number.", "col": 5, "row": 0 },
-        { "id": "j1-end", "kind": "end", "step": "7", "text": "Quote is in My quotes with status Draft.", "col": 6, "row": 0 },
-        { "id": "j1-oos", "kind": "response", "step": "3a", "text": "Warning lists the out-of-stock items.", "col": 2, "row": 1 },
-        { "id": "j1-oos-choice", "kind": "decision", "step": "3b", "text": "Does the buyer remove the items?", "col": 3, "row": 1 },
-        { "id": "j1-cancel", "kind": "end", "step": "3c", "text": "Buyer stays on the Cart page. Nothing saved.", "col": 4, "row": 1 }
+        {
+          "id": "j1-entry",
+          "kind": "entry",
+          "text": "Buyer is on the Cart page.",
+          "col": 0,
+          "row": 0
+        },
+        {
+          "id": "j1-click",
+          "kind": "action",
+          "step": "1",
+          "text": "Select \"Save as quote\".",
+          "col": 1,
+          "row": 0
+        },
+        {
+          "id": "j1-check",
+          "kind": "decision",
+          "step": "2",
+          "text": "Are all items in stock?",
+          "col": 2,
+          "row": 0
+        },
+        {
+          "id": "j1-modal",
+          "kind": "screen",
+          "status": "new",
+          "step": "3",
+          "text": "Quote name dialog opens.",
+          "col": 3,
+          "row": 0
+        },
+        {
+          "id": "j1-name",
+          "kind": "action",
+          "step": "4",
+          "text": "Enter a name and select \"Save\".",
+          "col": 4,
+          "row": 0
+        },
+        {
+          "id": "j1-saved",
+          "kind": "response",
+          "step": "5",
+          "text": "Confirmation shows the quote number and expiry date.",
+          "col": 5,
+          "row": 0
+        },
+        {
+          "id": "j1-end",
+          "kind": "next",
+          "text": "Quote is in My quotes as \"Draft\". Continues in J2.",
+          "col": 6,
+          "row": 0
+        },
+        {
+          "id": "j1-oos",
+          "kind": "response",
+          "step": "2a",
+          "text": "Warning lists the out-of-stock items.",
+          "col": 2,
+          "row": 1
+        },
+        {
+          "id": "j1-oos-choice",
+          "kind": "decision",
+          "step": "2a",
+          "text": "Remove the items?",
+          "col": 3,
+          "row": 1
+        },
+        {
+          "id": "j1-cancel",
+          "kind": "end",
+          "text": "Buyer stays on the Cart page. Nothing saved.",
+          "col": 4,
+          "row": 1
+        }
       ],
       "edges": [
-        { "from": "j1-entry", "to": "j1-click" },
-        { "from": "j1-click", "to": "j1-check" },
-        { "from": "j1-check", "to": "j1-modal", "label": "Yes, all in stock" },
-        { "from": "j1-check", "to": "j1-oos", "label": "No, some out of stock" },
-        { "from": "j1-oos", "to": "j1-oos-choice" },
-        { "from": "j1-oos-choice", "to": "j1-modal", "label": "Yes, remove and continue" },
-        { "from": "j1-oos-choice", "to": "j1-cancel", "label": "No, cancel" },
-        { "from": "j1-modal", "to": "j1-name" },
-        { "from": "j1-name", "to": "j1-saved" },
-        { "from": "j1-saved", "to": "j1-end" }
+        {
+          "from": "j1-entry",
+          "to": "j1-click"
+        },
+        {
+          "from": "j1-click",
+          "to": "j1-check"
+        },
+        {
+          "from": "j1-check",
+          "to": "j1-modal",
+          "label": "Yes"
+        },
+        {
+          "from": "j1-check",
+          "to": "j1-oos",
+          "label": "No, some out of stock"
+        },
+        {
+          "from": "j1-oos",
+          "to": "j1-oos-choice"
+        },
+        {
+          "from": "j1-oos-choice",
+          "to": "j1-modal",
+          "label": "Yes, remove and continue"
+        },
+        {
+          "from": "j1-oos-choice",
+          "to": "j1-cancel",
+          "label": "No, cancel"
+        },
+        {
+          "from": "j1-modal",
+          "to": "j1-name"
+        },
+        {
+          "from": "j1-name",
+          "to": "j1-saved"
+        },
+        {
+          "from": "j1-saved",
+          "to": "j1-end"
+        }
       ],
       "notes": [
-        { "on": "j1-click", "kind": "rule", "id": "R1", "text": "If the user has no Quote permission, hide the button.", "source": "PRD §Rules" },
-        { "on": "j1-check", "kind": "blocker", "id": "Q1", "text": "Can a quote hold out-of-stock items? Blocks the warning design.", "source": "PRD §Open questions" },
-        { "on": "j1-modal", "kind": "reuse", "text": "Use the DS Modal with the Input and Primary button.", "source": "Figma DS" },
-        { "on": "j1-modal", "kind": "state", "text": "Error: name already used. Show \"A quote with this name exists.\"", "source": "QUO-12" },
-        { "on": "j1-saved", "kind": "open", "id": "Q2", "text": "Should the toast link to the quote? Design both.", "source": "QUO-14 comment" },
-        { "on": "j1-oos", "kind": "conflict", "id": "C1", "text": "PRD says block the save. QUO-12 says warn only.", "source": "PRD §4, QUO-12" }
+        {
+          "on": "j1-click",
+          "kind": "rule",
+          "text": "No Quote permission: the button is hidden, not disabled.",
+          "source": "PRD"
+        },
+        {
+          "on": "j1-oos",
+          "kind": "blocker",
+          "id": "Q1",
+          "text": "Can a quote hold out-of-stock items? PRD says block, QUO-12 says warn.",
+          "source": "PRD, QUO-12"
+        },
+        {
+          "on": "j1-name",
+          "kind": "state",
+          "text": "Name already used: inline error. Save fails: error with retry.",
+          "source": "QUO-12"
+        }
       ]
     },
     {
       "id": "J2",
       "name": "Send the quote for approval",
       "nodes": [
-        { "id": "j2-open", "kind": "screen", "status": "changed", "step": "1", "text": "My quotes list shows the new Draft quote.", "col": 0, "row": 0 },
-        { "id": "j2-send", "kind": "action", "step": "2", "text": "Select Send for approval.", "col": 1, "row": 0 },
-        { "id": "j2-next", "kind": "next", "step": "3", "text": "Approver gets an email. Approval flow is out of scope.", "col": 2, "row": 0 }
+        {
+          "id": "j2-entry",
+          "kind": "entry",
+          "text": "After J1: buyer opens My quotes.",
+          "col": 0,
+          "row": 0
+        },
+        {
+          "id": "j2-open",
+          "kind": "screen",
+          "status": "changed",
+          "step": "J2-1",
+          "text": "My quotes shows the new Draft quote.",
+          "col": 1,
+          "row": 0
+        },
+        {
+          "id": "j2-send",
+          "kind": "action",
+          "step": "J2-2",
+          "text": "Select \"Send for approval\".",
+          "col": 2,
+          "row": 0
+        },
+        {
+          "id": "j2-next",
+          "kind": "next",
+          "text": "Manager gets an email. Approval is out of scope.",
+          "col": 3,
+          "row": 0
+        }
       ],
       "edges": [
-        { "from": "j2-open", "to": "j2-send" },
-        { "from": "j2-send", "to": "j2-next" }
-      ],
-      "notes": [
-        { "on": "j2-send", "kind": "suggestion", "text": "A teammate suggested a confirm step before sending.", "source": "Review meeting notes" }
+        {
+          "from": "j2-entry",
+          "to": "j2-open"
+        },
+        {
+          "from": "j2-open",
+          "to": "j2-send"
+        },
+        {
+          "from": "j2-send",
+          "to": "j2-next"
+        }
       ]
     }
   ],
-  "edges": [
-    { "from": "j1-end", "to": "j2-open", "label": "Continues in J2" }
-  ]
+  "edges": []
 }
